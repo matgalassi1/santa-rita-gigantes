@@ -22,6 +22,7 @@ globalThis.Deno = { env: { get: (k: string) => env[k], set: (k: string, v: strin
 export async function iniciar() {
   const db = await criarBanco([migracao]);
   await semear(db);
+  await db.exec(`update configuracoes set venda_hoje_ate = '23:59'`);   // na demonstração dá para reservar hoje a qualquer hora
   const falso = supabaseFalso(db);
   const fetchReal = globalThis.fetch.bind(globalThis);
   const rotear = (req: Request) => new URL(req.url).pathname.startsWith('/functions/v1/api') ? handler(req) : falso(req);

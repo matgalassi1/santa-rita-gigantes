@@ -111,7 +111,7 @@ export async function semear(db: PGlite) {
       ('a0000000-0000-0000-0000-000000000001', 'admin@local.test', 'demo1234'),
       ('a0000000-0000-0000-0000-000000000002', 'caixa@local.test', 'demo1234');
     insert into funcionarios (user_id, nome, papel) values
-      ('a0000000-0000-0000-0000-000000000001', 'Administrador', 'admin'),
+      ('a0000000-0000-0000-0000-000000000001', 'Gerente', 'admin'),
       ('a0000000-0000-0000-0000-000000000002', 'Caixa 1', 'caixa');
     update configuracoes set venda_hoje_ate = '23:59';`);
   const nomes = ['João Batista', 'Marcos Oliveira', 'Carlos Henrique', 'Paulo Sérgio', 'Ricardo Lima', 'Ana Paula Rocha',

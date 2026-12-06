@@ -58,12 +58,11 @@ iframe{flex:1;width:100%;border:0;min-height:0}
     <p>Demonstração: o site do cliente e o sistema do caixa funcionando juntos.</p>
   </div>
   <ol class="passos">
-    <li><b>1.</b> No caixa, clique em <b>Entrar</b></li>
-    <li><b>2.</b> No site, escolha um quiosque azul e preencha os dados</li>
-    <li><b>3.</b> Clique em <b>Simular pagamento do Pix</b></li>
-    <li><b>4.</b> O caixa apita: clique no alerta e faça o check-in</li>
+    <li><b>1.</b> No site, escolha um quiosque azul e preencha os dados</li>
+    <li><b>2.</b> Clique em <b>Simular pagamento do Pix</b></li>
+    <li><b>3.</b> O caixa apita: clique no alerta e veja a reserva</li>
   </ol>
-  <p class="dica" style="display:none;margin:0;flex-basis:100%;font-size:13px">Abra o <b>Caixa</b> e clique em Entrar. Depois reserve no <b>Site</b> e clique em “Simular pagamento do Pix”.</p>
+  <p class="dica" style="display:none;margin:0;flex-basis:100%;font-size:13px">Reserve no <b>Site</b>, clique em “Simular pagamento do Pix” e veja a reserva chegar no <b>Caixa</b>.</p>
   <button class="btn" type="button" onclick="location.reload()" title="Volta aos dados de exemplo">Reiniciar</button>
 </header>
 
@@ -73,7 +72,7 @@ iframe{flex:1;width:100%;border:0;min-height:0}
 </nav>
 <main class="paineis">
   <section class="painel" id="pSite"><h2>Site do cliente <span>o que o pescador vê</span></h2><iframe id="fSite" title="Site do cliente"></iframe></section>
-  <section class="painel" id="pCaixa"><h2>Caixa do pesqueiro <span>caixa@local.test · demo1234 (admin: admin@local.test)</span></h2><iframe id="fCaixa" title="Sistema do caixa"></iframe></section>
+  <section class="painel" id="pCaixa"><h2>Caixa do pesqueiro <span>já entra como administrador</span></h2><iframe id="fCaixa" title="Sistema do caixa"></iframe></section>
 </main>
 
 <div id="carregando" role="status">

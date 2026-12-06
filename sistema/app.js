@@ -3,7 +3,7 @@
 'use strict';
 {
 // Dentro da página demo/ o "servidor" roda na página-mãe (veja supabase/local/demo-navegador.ts)
-const DEMO = (() => { try { return (window.parent !== window && window.parent.SRG_DEMO) || null; } catch (e) { return null; } })();
+const DEMO = (() => { try { return (window.parent !== window && window.parent.SRG_DEMO) || window.SRG_DEMO || null; } catch (e) { return window.SRG_DEMO || null; } })();
 const demoFetch = async (input, init = {}) => {
   const headers = {};
   new Headers(init.headers || {}).forEach((v, k) => { headers[k] = v; });
@@ -88,7 +88,7 @@ $('fLogin').addEventListener('submit', async e => {
   if (error) { $('lErro').textContent = 'E-mail ou senha inválidos.'; return; }
   iniciar();
 });
-$('sair').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+$('sair').onclick = async () => { if (C.DEMO) sessionStorage.setItem('srg-saiu', '1'); await sb.auth.signOut(); location.reload(); };
 $('som').onclick = () => {
   somLigado = !somLigado;
   localStorage.setItem('srg-som', somLigado ? '1' : '0');
@@ -110,6 +110,7 @@ async function iniciar() {
   $('som').textContent = somLigado ? 'Som: ligado' : 'Som: desligado';
   $('tabAdmin').hidden = eu.papel !== 'admin';
   desde = eu.agora;
+  $('simSite').hidden = !C.DEMO;
   irPara(eu.hoje);
   ouvirNovidades();
 }
@@ -369,6 +370,21 @@ $('resultados').addEventListener('click', async e => {
 });
 document.addEventListener('click', e => { if (!e.target.closest('.busca')) $('resultados').hidden = true; });
 
+// ---------- demonstração: uma reserva "chega do site" ----------
+const NOMES_DEMO = ['Rafael Moura', 'Bruno Teixeira', 'Gustavo Prado', 'Cláudio Nunes', 'Sérgio Matos', 'Diego Campos', 'Renata Lopes', 'André Faria'];
+$('simSite').onclick = ev => ocupado(ev.currentTarget, async () => {
+  const d = dia >= eu.hoje ? dia : eu.hoje;
+  const livres = (d === dia ? mapa : await rpc('caixa_mapa', {p_data: d})).filter(k => statusK(k) === 'livre');
+  if (!livres.length) throw new Error('Não há quiosque livre neste dia. Escolha outra data.');
+  const k = livres[Math.floor(Math.random() * livres.length)];
+  const nome = NOMES_DEMO[Math.floor(Math.random() * NOMES_DEMO.length)];
+  const tel = '119' + String(Math.floor(10000000 + Math.random() * 89999999));
+  const r = await api('POST', '/reservas', {quiosque: k.n, data: d, nome, telefone: tel, email: nome.split(' ')[0].toLowerCase() + '@exemplo.com',
+    pescadores: [nome.split(' ')[0], 'Amigo'], obs: '', consentimento: true, site: ''});
+  await api('POST', '/simulador/pagar', {codigo: r.codigo, telefone: tel});
+  await checarNovidades();
+});
+
 // ---------- alertas de reserva paga no site ----------
 async function checarNovidades() {
   if (!desde) return;
@@ -498,5 +514,12 @@ if (C.DEMO) { $('lEmail').value = 'caixa@local.test'; $('lSenha').value = 'demo1
 else if (!C || C.SUPABASE_URL.includes('SEU-PROJETO')) {
   $('lErro').textContent = 'Sistema ainda não configurado: preencha sistema/config.js (veja o README).';
 }
-sb.auth.getSession().then(({data}) => { if (data.session) iniciar(); });
+sb.auth.getSession().then(async ({data}) => {
+  if (data.session) return iniciar();
+  // Demonstração: entra sozinho como administrador (a não ser que a pessoa tenha clicado em Sair)
+  if (C.DEMO && !sessionStorage.getItem('srg-saiu')) {
+    const {error} = await sb.auth.signInWithPassword({email: 'admin@local.test', password: 'demo1234'});
+    if (!error) iniciar();
+  }
+});
 }
