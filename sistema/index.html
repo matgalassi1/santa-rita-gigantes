@@ -130,7 +130,7 @@ main{padding:14px 16px 40px;max-width:1400px;margin:0 auto}
 </head>
 <body>
 
-<section class="login" id="telaLogin">
+<section class="login" id="telaLogin" hidden>
   <form id="fLogin" onsubmit="return false">
     <img src="../img/logoazul.png" alt="">
     <h1 style="font-size:26px">Caixa · Lago VIP</h1>
@@ -185,11 +185,11 @@ main{padding:14px 16px 40px;max-width:1400px;margin:0 auto}
 </div>
 
 <div class="toasts" id="toasts" aria-live="assertive"></div>
-<div id="preparando" hidden role="status" style="position:fixed;inset:0;background:#0a2f6bee;color:#fff;display:grid;place-items:center;z-index:99;text-align:center;font-size:18px">
+<div id="preparando" role="status" style="position:fixed;inset:0;background:#0a2f6bee;color:#fff;display:grid;place-items:center;z-index:99;text-align:center;font-size:18px">
   <div><b>Abrindo o sistema…</b><br><small>Preparando os dados de exemplo</small></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=5"></script>
+<script src="config.js?v=6"></script>
 <script type="importmap">
 { "imports": {
   "npm:@electric-sql/pglite@0.3": "https://cdn.jsdelivr.net/npm/@electric-sql/pglite@0.3.16/dist/index.js",
@@ -197,19 +197,25 @@ main{padding:14px 16px 40px;max-width:1400px;margin:0 auto}
   "npm:qrcode@1.5.4": "https://esm.sh/qrcode@1.5.4"
 } }
 </script>
+<script>
+window.falhaAbrir = () => {
+  document.getElementById('preparando').innerHTML = '<div style="max-width:420px;padding:20px"><b>Não foi possível abrir o sistema.</b><br><small>Confira a internet e tente de novo. Se continuar, abra no Google Chrome ou no Safari atualizado.</small><br><br><button class="btn or" onclick="location.reload()">Tentar de novo</button></div>';
+};
+</script>
 <script type="module">
 // Sem servidor configurado (config.js com SEU-PROJETO), o caixa roda em modo demonstração:
 // banco de exemplo no próprio navegador e login automático.
 const naDemoDupla = (() => { try { return window.parent !== window && !!window.parent.SRG_DEMO; } catch (e) { return false; } })();
 if (window.SRG.SUPABASE_URL.includes('SEU-PROJETO') && !naDemoDupla) {
-  document.getElementById('preparando').hidden = false;
-  try { const { iniciar } = await import('../demo/demo.js?v=5'); await iniciar(); }
-  catch (e) { console.error(e); document.getElementById('lErro').textContent = 'Não foi possível abrir a demonstração. Use um navegador atualizado.'; }
-  document.getElementById('preparando').hidden = true;
+  try { const { iniciar } = await import('../demo/demo.js?v=6'); await iniciar(); carregarApp(); }
+  catch (e) { console.error(e); window.falhaAbrir(); }
+} else carregarApp();
+function carregarApp() {
+  const s = document.createElement('script');
+  s.src = 'app.js?v=6';
+  s.onerror = () => window.falhaAbrir();
+  document.body.append(s);
 }
-const s = document.createElement('script');
-s.src = 'app.js?v=5';
-document.body.append(s);
 </script>
 </body>
 </html>

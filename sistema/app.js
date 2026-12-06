@@ -88,7 +88,7 @@ $('fLogin').addEventListener('submit', async e => {
   if (error) { $('lErro').textContent = 'E-mail ou senha inválidos.'; return; }
   iniciar();
 });
-$('sair').onclick = async () => { if (C.DEMO) sessionStorage.setItem('srg-saiu', '1'); await sb.auth.signOut(); location.reload(); };
+$('sair').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 $('som').onclick = () => {
   somLigado = !somLigado;
   localStorage.setItem('srg-som', somLigado ? '1' : '0');
@@ -99,13 +99,17 @@ document.addEventListener('click', desbloquearSom, {once: true});
 
 async function iniciar() {
   try { eu = await rpc('caixa_eu'); } catch (e) { eu = null; }
+  if (!eu && C.DEMO) { window.falhaAbrir?.(); return; }
   if (!eu) {
     await sb.auth.signOut();
+    $('preparando')?.remove();
     $('telaLogin').hidden = false; $('app').hidden = true;
     $('lErro').textContent = 'Este usuário não tem acesso ao caixa. Fale com o administrador.';
     return;
   }
   $('telaLogin').hidden = true; $('app').hidden = false;
+  $('preparando')?.remove();
+  $('sair').hidden = !!C.DEMO;
   $('quem').textContent = `${eu.nome} · ${eu.papel === 'admin' ? 'Administrador' : 'Caixa'}`;
   $('som').textContent = somLigado ? 'Som: ligado' : 'Som: desligado';
   $('tabAdmin').hidden = eu.papel !== 'admin';
@@ -510,16 +514,14 @@ async function carregarAdmin() {
 }
 
 // ---------- início ----------
-if (C.DEMO) { $('lEmail').value = 'caixa@local.test'; $('lSenha').value = 'demo1234'; }
-else if (!C || C.SUPABASE_URL.includes('SEU-PROJETO')) {
-  $('lErro').textContent = 'Sistema ainda não configurado: preencha sistema/config.js (veja o README).';
-}
 sb.auth.getSession().then(async ({data}) => {
   if (data.session) return iniciar();
-  // Demonstração: entra sozinho como administrador (a não ser que a pessoa tenha clicado em Sair)
-  if (C.DEMO && !sessionStorage.getItem('srg-saiu')) {
+  if (C.DEMO) {   // demonstração: sem tela de login, entra direto como gerente
     const {error} = await sb.auth.signInWithPassword({email: 'admin@local.test', password: 'demo1234'});
-    if (!error) iniciar();
+    return error ? window.falhaAbrir?.() : iniciar();
   }
-});
+  $('preparando')?.remove();
+  $('telaLogin').hidden = false;
+  if (C.SUPABASE_URL.includes('SEU-PROJETO')) $('lErro').textContent = 'Sistema ainda não configurado: preencha sistema/config.js (veja o README).';
+}).catch(() => C.DEMO ? window.falhaAbrir?.() : ($('telaLogin').hidden = false));
 }
