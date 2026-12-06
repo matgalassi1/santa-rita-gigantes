@@ -561,7 +561,17 @@ $('kgrid').innerHTML = kiosks.map(k => `<button type="button" data-n="${k.n}" ar
 // Reserva online. API = Edge Function "api" do Supabase (veja sistema/README.md).
 // ---------------------------------------------------------------------------------------------
 const API = 'https://SEU-PROJETO.supabase.co/functions/v1/api';
-const apiPronta = !API.includes('SEU-PROJETO');
+// Dentro da página demo/ o "servidor" roda na página-mãe (veja supabase/local/demo-navegador.ts)
+const DEMO = (() => { try { return (window.parent !== window && window.parent.SRG_DEMO) || null; } catch (e) { return null; } })();
+const demoFetch = async (input, init = {}) => {
+  const headers = {};
+  new Headers(init.headers || {}).forEach((v, k) => { headers[k] = v; });
+  const x = await DEMO.fetch({url: typeof input === 'string' ? input : (input.url || String(input)), method: init.method || 'GET', headers,
+    body: typeof init.body === 'string' ? init.body : undefined});
+  return new Response(x.status === 204 ? null : x.texto, {status: x.status, headers: x.headers});
+};
+const API_BASE = DEMO ? DEMO.api : API;
+const apiPronta = !!DEMO || !API.includes('SEU-PROJETO');
 // Enquanto a API não estiver configurada, o formulário continua mandando o pedido pelo WhatsApp (como antes)
 const WHATS = '5511993480155';
 if (!apiPronta) {
@@ -603,7 +613,7 @@ mascTel($('tel')); mascTel($('cTel'));
 async function api(metodo, rota, corpo) {
   let r;
   try {
-    r = await fetch(API + rota, {method: metodo, headers: corpo ? {'Content-Type': 'application/json'} : {}, body: corpo ? JSON.stringify(corpo) : undefined});
+    r = await (DEMO ? demoFetch : fetch)(API_BASE + rota, {method: metodo, headers: corpo ? {'Content-Type': 'application/json'} : {}, body: corpo ? JSON.stringify(corpo) : undefined});
   } catch (e) { throw new Error('Sem conexão com o sistema de reservas. Verifique a internet e tente de novo.'); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error(j.mensagem || 'Não foi possível concluir agora.'); e.codigo = j.erro; throw e; }

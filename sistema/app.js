@@ -2,8 +2,17 @@
 // e usa a API (Edge Function) só para o que envolve o gateway: cancelamento/reembolso e funcionários.
 'use strict';
 {
-const C = window.SRG;
-const sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
+// Dentro da página demo/ o "servidor" roda na página-mãe (veja supabase/local/demo-navegador.ts)
+const DEMO = (() => { try { return (window.parent !== window && window.parent.SRG_DEMO) || null; } catch (e) { return null; } })();
+const demoFetch = async (input, init = {}) => {
+  const headers = {};
+  new Headers(init.headers || {}).forEach((v, k) => { headers[k] = v; });
+  const x = await DEMO.fetch({url: typeof input === 'string' ? input : (input.url || String(input)), method: init.method || 'GET', headers,
+    body: typeof init.body === 'string' ? init.body : undefined});
+  return new Response(x.status === 204 ? null : x.texto, {status: x.status, headers: x.headers});
+};
+const C = DEMO ? DEMO.config : window.SRG;
+const sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, DEMO ? {global: {fetch: demoFetch}} : undefined);
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const TZ = 'America/Sao_Paulo';
@@ -32,7 +41,7 @@ async function rpc(fn, args = {}) {
 }
 async function api(metodo, rota, corpo) {
   const {data: {session}} = await sb.auth.getSession();
-  const r = await fetch(C.API_URL + rota, {method: metodo, headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + session?.access_token}, body: JSON.stringify(corpo)});
+  const r = await (DEMO ? demoFetch : fetch)(C.API_URL + rota, {method: metodo, headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + session?.access_token}, body: JSON.stringify(corpo)});
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.mensagem || 'Não foi possível concluir.');
   return j;
@@ -385,7 +394,7 @@ function ouvirNovidades() {
       tRecarga = setTimeout(() => { checarNovidades(); if (!$('abaCaixa').hidden) carregarMapa(); }, 400);
     }).subscribe();
   }
-  setInterval(checarNovidades, 15000);
+  setInterval(checarNovidades, C.POLL_MS || 15000);
   setInterval(() => { if (!$('abaCaixa').hidden && !document.querySelector('.dlg') && !document.activeElement?.closest('form')) carregarMapa(); }, 60000);
 }
 
@@ -485,7 +494,8 @@ async function carregarAdmin() {
 }
 
 // ---------- início ----------
-if (!C || C.SUPABASE_URL.includes('SEU-PROJETO')) {
+if (C.DEMO) { $('lEmail').value = 'caixa@local.test'; $('lSenha').value = 'demo1234'; }
+else if (!C || C.SUPABASE_URL.includes('SEU-PROJETO')) {
   $('lErro').textContent = 'Sistema ainda não configurado: preencha sistema/config.js (veja o README).';
 }
 sb.auth.getSession().then(({data}) => { if (data.session) iniciar(); });

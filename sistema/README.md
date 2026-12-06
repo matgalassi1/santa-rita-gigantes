@@ -129,7 +129,14 @@ O IP é guardado só como hash. O formulário tem um campo-isca escondido (`site
 **Webhook do gateway simulado:** cabeçalhos `x-simulado-ts` (epoch) e
 `x-simulado-assinatura = HMAC-SHA256(SIMULADO_WEBHOOK_SECRET, "<ts>.<corpo>")`. A janela é de 5 min contra replay.
 
-## 6. Rodar localmente (demonstração sem internet do Supabase)
+## 6. Demonstração online (sem servidor)
+
+**https://matgalassi1.github.io/santa-rita-gigantes/demo/**: o site e o caixa lado a lado, com o banco de dados rodando
+**no navegador de quem abre** (Postgres em WebAssembly, mesmas migrações e mesma API). Não precisa de conta nem de servidor.
+Cada visitante tem a sua cópia com dados de exemplo; recarregar a página reinicia tudo.
+Depois de mudar a API, o SQL ou os dados de exemplo, gere de novo o `demo/demo.js` com `sh supabase/local/build-demo.sh`.
+
+## 6.1 Rodar localmente (demonstração sem internet do Supabase)
 
 Precisa só do [Deno](https://deno.com) (`curl -fsSL https://deno.land/install.sh | sh`).
 
