@@ -189,7 +189,7 @@ main{padding:14px 16px 40px;max-width:1400px;margin:0 auto}
   <div><b>Abrindo o sistema…</b><br><small>Preparando os dados de exemplo</small></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
+<script src="config.js?v=5"></script>
 <script type="importmap">
 { "imports": {
   "npm:@electric-sql/pglite@0.3": "https://cdn.jsdelivr.net/npm/@electric-sql/pglite@0.3.16/dist/index.js",
@@ -203,12 +203,12 @@ main{padding:14px 16px 40px;max-width:1400px;margin:0 auto}
 const naDemoDupla = (() => { try { return window.parent !== window && !!window.parent.SRG_DEMO; } catch (e) { return false; } })();
 if (window.SRG.SUPABASE_URL.includes('SEU-PROJETO') && !naDemoDupla) {
   document.getElementById('preparando').hidden = false;
-  try { const { iniciar } = await import('../demo/demo.js'); await iniciar(); }
+  try { const { iniciar } = await import('../demo/demo.js?v=5'); await iniciar(); }
   catch (e) { console.error(e); document.getElementById('lErro').textContent = 'Não foi possível abrir a demonstração. Use um navegador atualizado.'; }
   document.getElementById('preparando').hidden = true;
 }
 const s = document.createElement('script');
-s.src = 'app.js';
+s.src = 'app.js?v=5';
 document.body.append(s);
 </script>
 </body>
