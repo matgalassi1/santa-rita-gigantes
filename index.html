@@ -116,6 +116,44 @@ textarea{min-height:80px;resize:vertical}
 .tiny{font-size:13px;color:var(--mute);margin-top:10px}
 @media(max-width:900px){.vip{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){form{grid-template-columns:minmax(0,1fr)}.kgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* reserva online: ocupado em cinza, Pix, política, consulta */
+.k.oc{cursor:not-allowed}
+.k.oc .roof{fill:light-dark(#a3adbd,#4a5870)}
+.k.oc .base{fill:light-dark(#e6e9ef,#24324d);stroke:light-dark(#a3adbd,#4a5870)}
+.k.oc text{fill:light-dark(#7a8598,#8796b0)}
+.k.oc:hover .roof{fill:light-dark(#a3adbd,#4a5870)}
+.kgrid button:disabled{background:light-dark(#e6e9ef,#24324d);color:light-dark(#8a94a6,#7d8ba5);border-color:transparent;cursor:not-allowed;text-decoration:line-through}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.dot.livre{background:var(--blue)}.dot.meu{background:var(--orange)}.dot.ocup{background:light-dark(#a3adbd,#4a5870)}
+.dlbl input{max-width:240px}
+label small{font-weight:400;color:var(--mute)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.policy{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px}
+.policy p{margin:6px 0}
+.policy summary{cursor:pointer;color:var(--blue);margin:6px 0;font-weight:500}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:10px}
+.check input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:var(--orange)}
+#pagar{width:100%}
+#pagar[disabled]{opacity:.6;cursor:progress}
+.ok.err{color:light-dark(#b3261e,#ff8a80);font-weight:500}
+.msg h3{margin-bottom:8px}
+.pixbox{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start;margin:12px 0}
+.qr{background:#fff;border-radius:12px;padding:8px;aspect-ratio:1}
+.qr svg,.qr img{width:100%;height:100%;display:block}
+#copiaCola{font:13px ui-monospace,monospace;min-height:0;margin-bottom:8px;word-break:break-all}
+.timer{margin:8px 0}
+.timer b{color:var(--orange);font-variant-numeric:tabular-nums}
+.demo{border:2px dashed var(--orange);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:14px}
+.demo p{margin:0 0 10px}
+.done{border:2px solid var(--blue)}
+.codigo{font:clamp(30px,5vw,40px)/1 "Alfa Slab One",serif;color:var(--orange);margin:6px 0 12px;letter-spacing:.02em}
+.resumo{list-style:none;padding:0;margin:0}
+.resumo li{padding:6px 0;border-bottom:1px solid var(--line)}
+.minha{margin-top:clamp(28px,4vw,44px);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,28px)}
+.fc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end;margin-top:10px}
+.cres{background:var(--bg);border-radius:12px;padding:14px 16px;margin-top:14px}
+.cres .btn{margin-top:10px}
+@media(max-width:560px){.pixbox{grid-template-columns:minmax(0,1fr)}.qr{max-width:240px}.fc{grid-template-columns:minmax(0,1fr)}}
 /* restaurante e beira do lago */
 .food{background:var(--panel)}
 .foodgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
@@ -300,33 +338,86 @@ footer img{width:64px;height:64px}
 <section class="band" id="vip">
   <div class="wrap">
     <h2>Lago VIP: escolha seu quiosque</h2>
-    <p class="lead">Toque no quiosque que você quer no mapa, preencha a data e mande o pedido pelo WhatsApp. A equipe confirma a disponibilidade com você.</p>
+    <p class="lead">Escolha a data, toque num quiosque livre e pague com Pix: a reserva é confirmada na hora. <b id="precoLead">R$ 100,00</b> por quiosque, com a pesca de 2 pescadores incluída, garantido o dia todo.</p>
     <div class="vip">
       <div><div class="map">
         <svg id="lake" viewBox="0 0 1000 620" role="group" aria-label="Mapa do Lago VIP com os quiosques numerados"></svg>
-        <div class="legend"><span>Azul: livre para pedir</span><span>Laranja: seu quiosque</span><span>Corda divide o lago ao meio</span><span>Mapa ilustrativo</span></div>
+        <div class="legend"><span><i class="dot livre"></i>Livre</span><span><i class="dot meu"></i>Seu quiosque</span><span><i class="dot ocup"></i>Ocupado</span><span>Corda divide o lago ao meio</span></div>
       </div>
       <img class="vipimg" src="img/novas/lago-vip.png" alt="Margem do Lago VIP com os lugares numerados, cada um com puçá azul" loading="lazy">
       </div>
-      <div>
-        <p style="margin:0 0 4px;color:var(--mute)">Quiosque escolhido</p>
-        <p class="chosen" id="chosen">Nenhum ainda</p>
-        <div class="kgrid" id="kgrid" aria-label="Escolher quiosque pelo número"></div>
-        <form id="f" novalidate>
-          <label for="nome" class="full">Seu nome<input id="nome" autocomplete="name" placeholder="Ex.: João Silva"></label>
-          <label for="data">Data<input id="data" type="date"></label>
-          <label for="pessoas">Pessoas<input id="pessoas" type="number" min="1" max="50" value="6" inputmode="numeric"></label>
-          <label for="obs" class="full">Observações<textarea id="obs" placeholder="Ex.: vamos almoçar no restaurante, chegamos às 8h"></textarea></label>
-        </form>
-        <div class="msg" aria-live="polite">
-          <pre id="preview"></pre>
-          <div class="cta" style="margin-top:0">
-            <a class="btn or" id="wa" href="#" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
-            <button class="btn line" id="copy" type="button">Copiar texto</button>
+      <div id="reservar">
+        <div id="passoForm">
+          <label for="data" class="dlbl">1. Data da pescaria<input id="data" type="date" required></label>
+          <p class="ok" id="dispMsg" aria-live="polite"></p>
+          <p style="margin:14px 0 4px;color:var(--mute)">2. Quiosque escolhido</p>
+          <p class="chosen" id="chosen">Nenhum ainda</p>
+          <div class="kgrid" id="kgrid" aria-label="Escolher quiosque pelo número"></div>
+          <p style="margin:18px 0 8px;color:var(--mute)">3. Seus dados</p>
+          <form id="f" novalidate>
+            <label for="nome" class="full">Seu nome<input id="nome" autocomplete="name" required maxlength="100" placeholder="Ex.: João Silva"></label>
+            <label for="tel">WhatsApp<input id="tel" type="tel" autocomplete="tel-national" inputmode="tel" required placeholder="(11) 99999-9999"></label>
+            <label for="email">E-mail<input id="email" type="email" autocomplete="email" required maxlength="120" placeholder="para a confirmação"></label>
+            <label for="p1">Pescador 1 <small>(opcional)</small><input id="p1" maxlength="80"></label>
+            <label for="p2">Pescador 2 <small>(opcional)</small><input id="p2" maxlength="80"></label>
+            <label for="obs" class="full">Observações<textarea id="obs" maxlength="500" placeholder="Ex.: vamos almoçar no restaurante"></textarea></label>
+            <label class="hp" aria-hidden="true">Não preencha<input id="site" tabindex="-1" autocomplete="off"></label>
+            <div class="full policy" id="policy">
+              <b>Política de cancelamento</b>
+              <p id="prazoTxt">Cancelamento com reembolso integral até 3 dias antes da data, às 23h59.</p>
+              <p>Depois do prazo não há cancelamento nem reembolso. O quiosque fica garantido para você o dia todo (7h às 18h), mesmo se chegar mais tarde.</p>
+              <details><summary>Como usamos seus dados (LGPD)</summary>
+                <p>Usamos nome, WhatsApp e e-mail só para registrar a reserva, falar com você sobre ela e cumprir obrigações fiscais. Os nomes dos pescadores são opcionais. Não vendemos nem compartilhamos seus dados, exceto com o meio de pagamento. Para consultar ou apagar seus dados, fale com a gente pelo WhatsApp (11) 99348-0155 ou pesqueirosantaritagigantes1.0@gmail.com.</p>
+              </details>
+              <label class="check"><input type="checkbox" id="aceite" required> Li e aceito a política de cancelamento e o uso dos meus dados para esta reserva.</label>
+            </div>
+            <button class="btn or full" id="pagar" type="submit">Reservar e pagar com Pix</button>
+          </form>
+          <p class="ok" id="ok" role="alert"></p>
+        </div>
+
+        <div id="passoPix" class="msg" hidden>
+          <h3>Pague com Pix para confirmar</h3>
+          <p id="pixResumo"></p>
+          <div class="pixbox">
+            <div id="qr" class="qr" aria-label="QR Code do Pix"></div>
+            <div>
+              <p style="margin:0 0 6px">Abra o app do banco e leia o QR Code, ou copie o código:</p>
+              <textarea id="copiaCola" readonly rows="3" aria-label="Pix copia e cola"></textarea>
+              <button class="btn line" id="copiar" type="button">Copiar código Pix</button>
+            </div>
           </div>
-          <p class="ok" id="ok">Reservas pelo WhatsApp (11) 99348-0155</p>
+          <p class="timer" aria-live="polite">O quiosque fica segurado por <b id="restante">15:00</b>. <span id="pixStatus">Aguardando pagamento…</span></p>
+          <div class="demo" id="demoBox" hidden>
+            <p><b>Modo demonstração:</b> o Pix acima é simulado. O botão abaixo faz o papel do banco e envia o aviso de pagamento ao sistema.</p>
+            <button class="btn or" id="simular" type="button">Simular pagamento do Pix</button>
+          </div>
+          <button class="btn line" id="desistir" type="button" style="margin-top:12px">Escolher outro quiosque</button>
+        </div>
+
+        <div id="passoOk" class="msg done" hidden aria-live="polite">
+          <h3>Reserva confirmada!</h3>
+          <p class="codigo" id="okCodigo"></p>
+          <ul class="resumo" id="okResumo"></ul>
+          <p class="tiny">Enviamos a confirmação para o seu e-mail. Apresente o código no caixa ao chegar.</p>
+          <div class="cta" style="margin-top:12px">
+            <a class="btn or" id="okWa" href="#" target="_blank" rel="noopener">Salvar no meu WhatsApp</a>
+            <button class="btn line" id="nova" type="button">Fazer outra reserva</button>
+          </div>
         </div>
       </div>
+    </div>
+
+    <div class="minha" id="minha-reserva">
+      <h3>Minha reserva</h3>
+      <p class="tiny" style="margin-top:4px">Consulte ou cancele com o código da reserva e o WhatsApp usado.</p>
+      <form id="fc" class="fc" novalidate>
+        <label for="cCod">Código<input id="cCod" placeholder="SR-XXXXXX" autocapitalize="characters" maxlength="12" required></label>
+        <label for="cTel">WhatsApp<input id="cTel" type="tel" inputmode="tel" placeholder="(11) 99999-9999" required></label>
+        <button class="btn line" type="submit">Consultar</button>
+      </form>
+      <div id="cRes" aria-live="polite"></div>
+      <p class="tiny">Dúvidas? Fale com a gente no <a href="https://wa.me/5511993480155" target="_blank" rel="noopener">WhatsApp (11) 99348-0155</a>.</p>
     </div>
   </div>
 </section>
@@ -406,7 +497,6 @@ footer img{width:64px;height:64px}
 
 <script>
 {
-const WHATS = '5511993480155';
 // Quiosques do Lago VIP: 15 em cima e 15 embaixo, numerados a partir do canto de cima à esquerda.
 // Para mudar a quantidade ou a ordem, edite as duas linhas de "lados" abaixo.
 const kiosks = [];
@@ -448,7 +538,6 @@ $('cols').innerHTML = [[cardapio[0], cardapio[3]], [cardapio[1], cardapio[2]]].m
     `<div class="it"><div class="row"><span class="nm">${esc(n)}</span><span class="dots"></span><b>${esc(p)}</b></div><small>${esc(d)}</small></div>`).join('')}</div>`).join('') + '</div>').join('');
 
 const svg = $('lake');
-let sel = null;
 
 const mapTrees = [[34,210],[34,390],[966,210],[966,390]];
 const kHTML = k => `<g class="k" data-n="${k.n}" tabindex="0" role="button" aria-label="Quiosque ${k.n}" transform="translate(${k.x} ${k.y})">
@@ -468,45 +557,253 @@ svg.innerHTML = `
 
 $('kgrid').innerHTML = kiosks.map(k => `<button type="button" data-n="${k.n}" aria-pressed="false">${k.n}</button>`).join('');
 
-const pick = n => {
-  sel = sel === n ? null : n;
-  svg.querySelectorAll('.k').forEach(g => g.classList.toggle('on', +g.dataset.n === sel));
-  $('kgrid').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === sel));
+// ---------------------------------------------------------------------------------------------
+// Reserva online. API = Edge Function "api" do Supabase (veja sistema/README.md).
+// ---------------------------------------------------------------------------------------------
+const API = 'https://SEU-PROJETO.supabase.co/functions/v1/api';
+const apiPronta = !API.includes('SEU-PROJETO');
+// Enquanto a API não estiver configurada, o formulário continua mandando o pedido pelo WhatsApp (como antes)
+const WHATS = '5511993480155';
+if (!apiPronta) {
+  document.querySelector('#vip .lead').innerHTML = 'Toque no quiosque que você quer no mapa, preencha a data e mande o pedido pelo WhatsApp. A equipe confirma a disponibilidade com você.';
+  document.querySelector('#vip .legend').innerHTML = '<span><i class="dot livre"></i>Livre para pedir</span><span><i class="dot meu"></i>Seu quiosque</span><span>Corda divide o lago ao meio</span><span>Mapa ilustrativo</span>';
+  $('email').required = false;
+  $('email').placeholder = 'opcional';
+  $('aceite').required = false;
+  $('policy').hidden = true;
+  $('minha-reserva').hidden = true;
+  $('dispMsg').textContent = 'A equipe confirma a disponibilidade pelo WhatsApp (11) 99348-0155.';
+}
+function pedirWhatsApp() {
+  if (!sel) { msg('Escolha um quiosque no mapa ou pelo número.', true); return; }
+  if (!$('nome').value.trim()) { msg('Informe seu nome.', true); $('nome').focus(); return; }
+  const d = $('data').value;
+  let t = `Olá! Quero reservar o Quiosque ${sel} no Lago VIP.\nNome: ${$('nome').value.trim()}\nData: ${d ? dataBR(d, {weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric'}) : 'a combinar'}`;
+  if ($('tel').value.trim()) t += `\nWhatsApp: ${$('tel').value.trim()}`;
+  const pesc = [$('p1').value.trim(), $('p2').value.trim()].filter(Boolean);
+  if (pesc.length) t += `\nPescadores: ${pesc.join(' e ')}`;
+  if ($('obs').value.trim()) t += `\nObs.: ${$('obs').value.trim()}`;
+  window.open(`https://wa.me/${WHATS}?text=${encodeURIComponent(t)}`, '_blank', 'noopener');
+  msg('Abrimos o WhatsApp com o seu pedido. É só enviar a mensagem.');
+}
+const TZ = 'America/Sao_Paulo';
+const pad = n => String(n).padStart(2, '0');
+const hojeSP = () => new Intl.DateTimeFormat('en-CA', {timeZone: TZ}).format(new Date());
+const somaDias = (isoD, n) => { const d = new Date(isoD + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const dataBR = (isoD, op = {weekday: 'long', day: '2-digit', month: '2-digit'}) => new Date(isoD + 'T12:00:00Z').toLocaleDateString('pt-BR', {timeZone: 'UTC', ...op});
+const horaBR = ts => new Date(ts).toLocaleString('pt-BR', {timeZone: TZ, weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
+const brl = c => (c / 100).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+const soDig = v => v.replace(/\D/g, '');
+const mascTel = el => el.addEventListener('input', () => {
+  const d = soDig(el.value).replace(/^55(?=\d{10,11}$)/, '').slice(0, 11);
+  el.value = d.length < 3 ? d : d.length < 7 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}`;
+});
+mascTel($('tel')); mascTel($('cTel'));
+
+async function api(metodo, rota, corpo) {
+  let r;
+  try {
+    r = await fetch(API + rota, {method: metodo, headers: corpo ? {'Content-Type': 'application/json'} : {}, body: corpo ? JSON.stringify(corpo) : undefined});
+  } catch (e) { throw new Error('Sem conexão com o sistema de reservas. Verifique a internet e tente de novo.'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.mensagem || 'Não foi possível concluir agora.'); e.codigo = j.erro; throw e; }
+  return j;
+}
+
+let sel = null, disp = null, preco = 10000;
+const ocupados = new Set();
+const msg = (t, erro = false) => { $('ok').textContent = t; $('ok').classList.toggle('err', erro); };
+
+const pintar = () => {
+  svg.querySelectorAll('.k').forEach(g => {
+    const n = +g.dataset.n, oc = ocupados.has(n);
+    g.classList.toggle('on', n === sel);
+    g.classList.toggle('oc', oc);
+    g.setAttribute('aria-disabled', oc);
+    g.setAttribute('aria-label', `Quiosque ${n}${oc ? ', ocupado' : n === sel ? ', escolhido' : ', livre'}`);
+  });
+  $('kgrid').querySelectorAll('button').forEach(b => {
+    const n = +b.dataset.n;
+    b.disabled = ocupados.has(n);
+    b.setAttribute('aria-pressed', n === sel);
+  });
   $('chosen').textContent = sel ? `Quiosque ${sel}` : 'Nenhum ainda';
-  update();
+  $('pagar').textContent = !apiPronta ? (sel ? `Pedir o Quiosque ${sel} pelo WhatsApp` : 'Pedir pelo WhatsApp')
+    : sel ? `Reservar o Quiosque ${sel} e pagar ${brl(preco)} com Pix` : 'Reservar e pagar com Pix';
+};
+
+const pick = n => {
+  if (ocupados.has(n)) { msg(`O Quiosque ${n} já está ocupado nesta data. Escolha um azul.`, true); return; }
+  sel = sel === n ? null : n;
+  msg('');
+  pintar();
 };
 svg.addEventListener('click', e => { const g = e.target.closest('.k'); if (g) pick(+g.dataset.n); });
 svg.addEventListener('keydown', e => { const g = e.target.closest('.k'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(+g.dataset.n); } });
 $('kgrid').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(+b.dataset.n); });
 
-const pad = n => String(n).padStart(2, '0');
-const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const today = new Date();
-const sat = new Date(today); sat.setDate(today.getDate() + ((6 - today.getDay() + 7) % 7 || 7));
-$('data').min = iso(today);
-$('data').value = iso(sat);
-const dias = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+// Data: de hoje até 60 dias. Começa no próximo sábado.
+const hoje = hojeSP();
+const dow = new Date(hoje + 'T12:00:00Z').getUTCDay();
+$('data').min = hoje;
+$('data').max = somaDias(hoje, 60);
+$('data').value = somaDias(hoje, (6 - dow + 7) % 7 || 7);
 
-const text = () => {
-  const [Y, M, D] = $('data').value.split('-').map(Number);
-  const quando = Y ? `${dias[new Date(Y, M - 1, D).getDay()]}, ${pad(D)}/${pad(M)}/${Y}` : 'a combinar';
-  const n = Math.max(1, parseInt($('pessoas').value) || 1);
-  let t = `Olá! Quero reservar ${sel ? 'o Quiosque ' + sel : 'um quiosque'} no Lago VIP.\nNome: ${$('nome').value.trim() || '(sem nome)'}\nData: ${quando}\nPessoas: ${n}`;
-  if ($('obs').value.trim()) t += `\nObs.: ${$('obs').value.trim()}`;
-  return t;
+const prazoTexto = d => {
+  if (!d) return;
+  const lim = new Date(d.prazo_cancelamento);
+  $('prazoTxt').innerHTML = lim < new Date()
+    ? `<b>Atenção:</b> para ${dataBR(d.data)} o prazo de cancelamento já passou. Esta reserva <b>não poderá ser cancelada nem reembolsada</b>.`
+    : `Cancelamento com reembolso integral até <b>${horaBR(lim)}</b> (3 dias antes da data).`;
 };
-const update = () => {
-  const t = text();
-  $('preview').textContent = t;
-  $('wa').href = `https://wa.me/${WHATS}?text=${encodeURIComponent(t)}`;
-  $('ok').textContent = sel ? 'Reservas pelo WhatsApp (11) 99348-0155' : 'Escolha um quiosque no mapa ou pelo número.';
-};
-$('f').addEventListener('input', update);
-$('f').addEventListener('submit', e => e.preventDefault());
-$('copy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(text()); $('ok').textContent = 'Texto copiado. Cole no WhatsApp (11) 99348-0155.'; }
-  catch (e) { $('ok').textContent = 'Não deu para copiar. Selecione o texto acima.'; }
+
+async function carregarDisp() {
+  const d = $('data').value;
+  if (!d) return;
+  if (!apiPronta) return;
+  $('dispMsg').textContent = 'Carregando os quiosques livres…';
+  try {
+    disp = await api('GET', `/disponibilidade?data=${d}`);
+    if ($('data').value !== d) return;            // o cliente trocou a data no meio do caminho
+    ocupados.clear();
+    disp.quiosques.forEach(k => { if (k.status !== 'livre') ocupados.add(k.n); });
+    preco = disp.valor_centavos;
+    $('precoLead').textContent = brl(preco);
+    $('data').max = somaDias(hoje, disp.antecedencia_max_dias);
+    const livres = 30 - ocupados.size;
+    $('dispMsg').textContent = !disp.vendavel ? 'Esta data não está aberta para reservas pelo site.'
+      : livres ? `${dataBR(d)}: ${livres} de 30 quiosques livres.` : `${dataBR(d)}: todos os quiosques estão ocupados.`;
+    if (!disp.vendavel) disp.quiosques.forEach(k => ocupados.add(k.n));
+    if (sel && ocupados.has(sel)) { msg(`O Quiosque ${sel} não está livre em ${dataBR(d)}. Escolha outro.`, true); sel = null; }
+    prazoTexto(disp);
+    pintar();
+  } catch (e) { $('dispMsg').textContent = e.message; }
+}
+$('data').addEventListener('change', carregarDisp);
+setInterval(() => { if (!document.hidden && !$('passoForm').hidden) carregarDisp(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('passoForm').hidden) carregarDisp(); });
+
+// Passos: formulário -> Pix -> confirmação
+const passo = id => ['passoForm', 'passoPix', 'passoOk'].forEach(p => { $(p).hidden = p !== id; });
+const irPara = id => { passo(id); $('reservar').scrollIntoView({behavior: 'smooth', block: 'start'}); };
+let atual = null, timer = null, poll = null;
+const parar = () => { clearInterval(timer); clearInterval(poll); };
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!apiPronta) { pedirWhatsApp(); return; }
+  if (!sel) { msg('Escolha um quiosque livre no mapa ou pelo número.', true); return; }
+  const faltando = ['nome', 'tel', 'email'].find(id => !$(id).checkValidity() || !$(id).value.trim());
+  if (faltando) { msg({nome: 'Informe seu nome.', tel: 'Informe o WhatsApp com DDD.', email: 'Informe um e-mail válido.'}[faltando], true); $(faltando).focus(); return; }
+  if (![10, 11].includes(soDig($('tel').value).length)) { msg('Informe o WhatsApp com DDD, ex.: (11) 99999-9999.', true); $('tel').focus(); return; }
+  if (!$('aceite').checked) { msg('Para continuar, aceite a política de cancelamento.', true); $('aceite').focus(); return; }
+  $('pagar').disabled = true;
+  msg('Reservando o quiosque e gerando o Pix…');
+  try {
+    const r = await api('POST', '/reservas', {
+      quiosque: sel, data: $('data').value, nome: $('nome').value.trim(), telefone: $('tel').value, email: $('email').value.trim(),
+      pescadores: [$('p1').value.trim(), $('p2').value.trim()].filter(Boolean), obs: $('obs').value.trim(),
+      consentimento: true, site: $('site').value,
+    });
+    atual = {...r, telefone: $('tel').value};
+    localStorage.setItem('srg-reserva', JSON.stringify({codigo: r.codigo, telefone: atual.telefone}));
+    mostrarPix(r);
+    msg('');
+  } catch (err) {
+    msg(err.message, true);
+    if (['QUIOSQUE_OCUPADO', 'QUIOSQUE_INDISPONIVEL'].includes(err.codigo)) { sel = null; carregarDisp(); }
+  } finally { $('pagar').disabled = false; }
 });
+
+function mostrarPix(r) {
+  $('pixResumo').innerHTML = `Quiosque <b>${r.quiosque}</b> · ${dataBR(r.data)} · <b>${brl(r.valor_centavos)}</b>`;
+  $('qr').innerHTML = r.pix.qr_svg || (r.pix.qr_png_base64 ? `<img alt="" src="data:image/png;base64,${r.pix.qr_png_base64}">` : '');
+  $('copiaCola').value = r.pix.copia_cola;
+  $('demoBox').hidden = !r.simulado;
+  $('pixStatus').textContent = 'Aguardando pagamento…';
+  irPara('passoPix');
+  const fim = new Date(r.expira_em).getTime();
+  parar();
+  const tick = () => {
+    const s = Math.max(0, Math.round((fim - Date.now()) / 1000));
+    $('restante').textContent = `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
+  };
+  tick();
+  timer = setInterval(tick, 1000);
+  poll = setInterval(verificar, 3000);
+}
+
+// A confirmação vem do servidor (webhook do gateway). A página só consulta o status.
+async function verificar() {
+  if (!atual) return;
+  try {
+    const c = await api('POST', '/reservas/consulta', {codigo: atual.codigo, telefone: atual.telefone});
+    if (c.status === 'confirmada' || c.status === 'checkin') { parar(); mostrarOk(c); }
+    else if (c.status === 'expirada' || c.status === 'cancelada') {
+      parar();
+      $('pixStatus').textContent = 'O tempo para pagar acabou e o quiosque foi liberado. Se você já pagou, o valor será devolvido.';
+      $('demoBox').hidden = true;
+    }
+  } catch (e) { /* tenta de novo no próximo ciclo */ }
+}
+
+function mostrarOk(c) {
+  $('okCodigo').textContent = c.codigo;
+  const prazo = new Date(c.prazo_cancelamento);
+  const linhaPrazo = prazo < new Date() ? 'Sem cancelamento (reserva dentro do prazo de 3 dias)' : `Cancelamento com reembolso até ${horaBR(prazo)}`;
+  $('okResumo').innerHTML = `<li><b>Quiosque ${c.quiosque}</b></li><li>${dataBR(c.data, {weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'})}, das 7h às 18h</li>`
+    + `<li>${brl(c.valor_centavos)} pago · quiosque + pesca de 2 pescadores</li><li>${linhaPrazo}</li>`;
+  const t = `Reserva confirmada - Pesqueiro Santa Rita Gigantes\nCódigo: ${c.codigo}\nQuiosque ${c.quiosque} - Lago VIP\nData: ${dataBR(c.data)}\n${linhaPrazo}\nConsulta: ${location.origin}${location.pathname}#minha-reserva`;
+  $('okWa').href = `https://wa.me/?text=${encodeURIComponent(t)}`;
+  irPara('passoOk');
+}
+
+$('copiar').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('copiaCola').value); $('copiar').textContent = 'Código copiado!'; }
+  catch (e) { $('copiaCola').select(); $('copiar').textContent = 'Selecione e copie o código'; }
+  setTimeout(() => { $('copiar').textContent = 'Copiar código Pix'; }, 2500);
+});
+$('simular').addEventListener('click', async () => {
+  $('simular').disabled = true;
+  $('pixStatus').textContent = 'Enviando o aviso de pagamento…';
+  try { await api('POST', '/simulador/pagar', {codigo: atual.codigo, telefone: atual.telefone}); await verificar(); }
+  catch (e) { $('pixStatus').textContent = e.message; }
+  finally { $('simular').disabled = false; }
+});
+const recomecar = () => { parar(); atual = null; sel = null; passo('passoForm'); carregarDisp(); };
+$('desistir').addEventListener('click', recomecar);
+$('nova').addEventListener('click', recomecar);
+
+// Minha reserva: consultar e cancelar com código + WhatsApp
+const ROTULO = {aguardando_pagamento: 'Aguardando pagamento', confirmada: 'Confirmada', checkin: 'Check-in feito', cancelada: 'Cancelada', expirada: 'Expirada (não paga)'};
+const salvo = JSON.parse(localStorage.getItem('srg-reserva') || 'null');
+if (salvo) { $('cCod').value = salvo.codigo; $('cTel').value = salvo.telefone; }
+async function consultar(e) {
+  e?.preventDefault();
+  const out = $('cRes');
+  if (!apiPronta) { out.innerHTML = '<div class="cres">Sistema de reservas em configuração.</div>'; return; }
+  out.innerHTML = '<div class="cres">Consultando…</div>';
+  try {
+    const c = await api('POST', '/reservas/consulta', {codigo: $('cCod').value, telefone: $('cTel').value});
+    const prazo = new Date(c.prazo_cancelamento);
+    out.innerHTML = `<div class="cres"><b style="font-size:19px">${esc(c.codigo)} · ${ROTULO[c.status] || esc(c.status)}</b>
+      <p style="margin:6px 0 0">Quiosque ${c.quiosque} · ${dataBR(c.data)} · ${brl(c.valor_centavos)}</p>
+      <p class="tiny" style="margin-top:4px">${c.pode_cancelar ? `Pode cancelar com reembolso integral até ${horaBR(prazo)}.`
+        : ['confirmada', 'checkin'].includes(c.status) ? `Prazo de cancelamento encerrado em ${horaBR(prazo)}. Sem cancelamento nem reembolso.` : ''}</p>
+      ${c.pode_cancelar ? '<button class="btn line" id="cCancelar" type="button">Cancelar esta reserva</button>' : ''}</div>`;
+    $('cCancelar')?.addEventListener('click', async ev => {
+      if (!confirm(`Cancelar a reserva ${c.codigo} (Quiosque ${c.quiosque}, ${dataBR(c.data)})?` + (c.status === 'confirmada' ? ` O valor de ${brl(c.valor_centavos)} será devolvido.` : ''))) return;
+      ev.target.disabled = true;
+      try {
+        const x = await api('POST', '/reservas/cancelar', {codigo: c.codigo, telefone: $('cTel').value});
+        await consultar();
+        out.querySelector('.cres').insertAdjacentHTML('beforeend', `<p><b>Reserva cancelada.</b> ${x.reembolso === 'solicitado' ? 'O reembolso foi solicitado e volta pela mesma forma de pagamento.' : x.reembolso === 'pendente' ? 'A equipe vai concluir o reembolso e falar com você.' : ''}</p>`);
+        carregarDisp();
+      } catch (err) { ev.target.disabled = false; alert(err.message); }
+    });
+  } catch (err) { out.innerHTML = `<div class="cres ok err">${esc(err.message)}</div>`; }
+}
+$('fc').addEventListener('submit', consultar);
 
 const gal = $('gal');
 const step = () => (gal.querySelector('img')?.clientWidth || 300) + 14;
@@ -514,7 +811,8 @@ $('prev').addEventListener('click', () => gal.scrollBy({left: -step(), behavior:
 $('next').addEventListener('click', () => gal.scrollBy({left: step(), behavior: 'smooth'}));
 gal.addEventListener('keydown', e => { if (e.key === 'ArrowRight') $('next').click(); if (e.key === 'ArrowLeft') $('prev').click(); });
 
-update();
+carregarDisp();
+pintar();
 }
 </script>
 </body>

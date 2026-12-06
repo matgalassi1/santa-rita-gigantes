@@ -1,0 +1,7 @@
+{
+  "name": "testes-reservas",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test regras.test.mjs" },
+  "devDependencies": { "@electric-sql/pglite": "^0.3.0" }
+}

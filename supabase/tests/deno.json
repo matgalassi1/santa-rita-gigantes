@@ -1,0 +1,5 @@
+{
+  "nodeModulesDir": "none",
+  "lock": false,
+  "tasks": { "test": "deno test -A api_test.ts" }
+}
