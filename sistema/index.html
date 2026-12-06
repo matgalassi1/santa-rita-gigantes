@@ -123,7 +123,7 @@ main{padding:14px 16px 40px;max-width:1400px;margin:0 auto}
 .dlg .card{width:min(520px,100%);max-height:90vh;overflow:auto}
 @media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"mapa" "painel" "lista"}.grid>.painel{position:static;max-height:none}}
 @media(max-width:600px){main{padding:10px 10px 40px}.lista .col-st,.lista td.col-st{display:none}.lista .mob{display:inline-block;margin-top:4px}
-  .lista td{padding:6px 4px}.lista .btn{padding:4px 10px}header h1,header .quem{display:none}header .tabs{flex:1}.k text{font-size:20px}}
+  .lista td{padding:6px 4px}.lista .btn{padding:4px 10px}header h1,header .quem{display:none}header .tabs{flex:1}#simSite{order:10;flex-basis:100%}header{row-gap:6px}.k text{font-size:20px}}
 .painel{scroll-margin-top:84px}
 @media(max-width:520px){.form{grid-template-columns:1fr}.pgto{grid-template-columns:1fr}.dia{font-size:18px;flex-basis:100%}}
 </style>
@@ -189,7 +189,7 @@ main{padding:14px 16px 40px;max-width:1400px;margin:0 auto}
   <div><b>Abrindo o sistema…</b><br><small>Preparando os dados de exemplo</small></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=6"></script>
+<script src="config.js?v=7"></script>
 <script type="importmap">
 { "imports": {
   "npm:@electric-sql/pglite@0.3": "https://cdn.jsdelivr.net/npm/@electric-sql/pglite@0.3.16/dist/index.js",
@@ -212,7 +212,7 @@ if (window.SRG.SUPABASE_URL.includes('SEU-PROJETO') && !naDemoDupla) {
 } else carregarApp();
 function carregarApp() {
   const s = document.createElement('script');
-  s.src = 'app.js?v=6';
+  s.src = 'app.js?v=7';
   s.onerror = () => window.falhaAbrir();
   document.body.append(s);
 }
